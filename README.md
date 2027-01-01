@@ -1,6 +1,8 @@
-# Multi-link
+# Bored in Amsterdam w/ Mustapha
 
 A single static page that opens several URLs in new tabs from one shareable link. Open the page without a hash to make a link.
+
+Live: https://haadimn.github.io/bored-in-amsterdam-w-mustapha/
 
 ## Hash format
 
