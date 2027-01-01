@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Multi-link</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
+  label { display: block; margin-top: 1rem; }
+  input, textarea { box-sizing: border-box; width: 100%; font: inherit; padding: .4rem; }
+  button { font: inherit; padding: .5rem 1rem; margin-top: 1rem; cursor: pointer; }
+  [role=alert] { font-weight: bold; }
+</style>
+</head>
+<body>
+<noscript>This page needs JavaScript.</noscript>
+
+<main id="opener" hidden>
+  <h1 id="title"></h1>
+  <button id="open" type="button"></button>
+  <p id="blocked" role="alert"></p>
+  <ul id="links"></ul>
+  <p><a href="#">Make a new link</a></p>
+</main>
+
+<main id="builder" hidden>
+  <h1>Make a multi-link</h1>
+  <form id="form">
+    <label for="name">Name (optional)</label>
+    <input id="name">
+    <label for="urls">URLs, one per line</label>
+    <textarea id="urls" rows="8" spellcheck="false"></textarea>
+    <button>Create link</button>
+  </form>
+  <p id="error" role="alert"></p>
+  <div id="result" hidden>
+    <label for="link">Your link</label>
+    <input id="link" readonly>
+    <button id="copy" type="button">Copy</button>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let urls = [];
+
+// Normalised http(s) URL, or null for anything else.
+function clean(s) {
+  try {
+    const url = new URL(s.trim());
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function render() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  urls = params.getAll("u").map(clean).filter(Boolean);
+  const name = params.get("name");
+
+  $("opener").hidden = !urls.length;
+  $("builder").hidden = !!urls.length;
+  document.title = (urls.length && name) || "Multi-link";
+  $("form").reset();
+  $("result").hidden = true;
+  $("blocked").textContent = $("error").textContent = "";
+
+  $("title").textContent = name || "Multi-link";
+  $("open").textContent = `Open ${urls.length} ${urls.length === 1 ? "tab" : "tabs"}`;
+  $("links").replaceChildren(...urls.map(url => {
+    const a = document.createElement("a");
+    a.href = a.textContent = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    const li = document.createElement("li");
+    li.append(a);
+    return li;
+  }));
+}
+
+$("open").onclick = () => {
+  // Synchronous on purpose: popups are only allowed during the click itself.
+  let blocked = 0;
+  for (const url of urls) {
+    const tab = window.open(url, "_blank");
+    if (tab) tab.opener = null;
+    else blocked++;
+  }
+  $("blocked").textContent = blocked
+    ? `${blocked} of ${urls.length} tabs were blocked. Allow popups for this site and try again, or use the links below.`
+    : "";
+};
+
+$("form").onsubmit = event => {
+  event.preventDefault();
+  const lines = $("urls").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const invalid = lines.filter(line => !clean(line));
+  $("result").hidden = true;
+  $("error").textContent = invalid.length
+    ? `Not a valid http or https URL: ${invalid.join(", ")}`
+    : lines.length ? "" : "Enter at least one URL.";
+  if ($("error").textContent) return;
+
+  const params = new URLSearchParams();
+  const name = $("name").value.trim();
+  if (name) params.set("name", name);
+  for (const line of lines) params.append("u", clean(line));
+  $("link").value = `${location.href.split("#")[0]}#${params}`;
+  $("copy").textContent = "Copy";
+  $("result").hidden = false;
+};
+
+// A link shown after the inputs change would be stale.
+$("form").oninput = () => { $("result").hidden = true; };
+
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("link").value);
+    $("copy").textContent = "Copied";
+  } catch {
+    $("link").select();
+    $("copy").textContent = "Press Ctrl+C or ⌘C";
+  }
+};
+
+addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
