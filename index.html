@@ -22,7 +22,7 @@
   <button id="open" type="button"></button>
   <p id="blocked" role="alert"></p>
   <ul id="links"></ul>
-  <p><a href="#">Make a new link</a></p>
+  <p><a href="#new">Make a new link</a></p>
 </main>
 
 <main id="builder" hidden>
@@ -46,6 +46,12 @@
 const $ = id => document.getElementById(id);
 let urls = [];
 
+// Shown when the address has no hash. Add more "u" entries for more tabs.
+const DEFAULT = new URLSearchParams([
+  ["name", "Bored in Amsterdam w/ Mustapha"],
+  ["u", "https://radar.squat.net/en/events/city/Amsterdam"],
+]);
+
 // Normalised http(s) URL, or null for anything else.
 function clean(s) {
   try {
@@ -57,7 +63,7 @@ function clean(s) {
 }
 
 function render() {
-  const params = new URLSearchParams(location.hash.slice(1));
+  const params = location.hash ? new URLSearchParams(location.hash.slice(1)) : DEFAULT;
   urls = params.getAll("u").map(clean).filter(Boolean);
   const name = params.get("name");
 
