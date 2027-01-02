@@ -4,6 +4,10 @@ A single static page that opens several URLs in new tabs from one shareable link
 
 Live: https://haadimn.github.io/bored-in-amstie/
 
+## Landing page text
+
+`content.md` is shown on the bare address. It supports headings, `- ` lists, paragraphs and `[links](https://…)`. Leave a blank line between blocks.
+
 ## Hash format
 
 ```
