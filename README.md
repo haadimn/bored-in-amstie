@@ -1,26 +1,25 @@
 # bored w/ musti
 
-A single static page that opens several URLs in new tabs from one shareable link. Without a hash it shows the default list (`DEFAULT` in `index.html`). Add `#new` to the address to make your own link.
+Amsterdam event sites, opened in tabs from one page.
 
 Live: https://haadimn.github.io/bored-in-amstie/
 
-## Landing page text
+## Files
 
-`content.md` is shown on the bare address. It supports headings, `- ` lists, paragraphs and `[links](https://…)`. Leave a blank line between blocks.
+| File | What it holds |
+|---|---|
+| `index.html` | The text and the list of links |
+| `style.css` | Colours, font, layout |
+| `app.js` | What the "Open all tabs" button does |
+| `musti.png` | The corner figure |
 
-## Hash format
+No build step. Open `index.html` in a browser to see your changes.
 
-```
-#name=Morning&u=https%3A%2F%2Fexample.com%2F&u=https%3A%2F%2Fexample.org%2F
-```
+## Editing
 
-- `u`: a URL-encoded `http:` or `https:` URL. Repeat it for each tab. Other schemes are ignored.
-- `name`: optional heading and page title.
+- **Add a site:** copy a `<li>` line in `index.html`.
+- **Change the text:** edit the `<article>` in `index.html`.
 
 ## Popups
 
-Browsers usually block all but the first tab. Allow popups for the site and click the button again, or use the links on the page.
-
-## Warning
-
-**Do not include URLs that contain tokens or passwords.** Everyone who gets the link can read every URL in it, and the link can stay in browser history and chat logs.
+Browsers usually block all but the first tab. Allow popups for the site and press the button again, or use the links on the page.
