@@ -35,7 +35,15 @@
   <h1 id="title"></h1>
   <div id="art" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
   <article id="doc" hidden></article>
-  <button id="open" type="button"></button>
+  <button id="open" type="button">Open all tabs</button>
+  <dialog id="ask">
+    <form method="dialog">
+      <p>To open every tab, your browser needs to allow popups for this page.</p>
+      <p>Press Continue. If only one tab opens, click the blocked-popup notice in your browser, choose to always allow, then press "Open all tabs" again.</p>
+      <button id="go">Continue</button>
+      <button>Cancel</button>
+    </form>
+  </dialog>
   <p id="blocked" role="alert"></p>
   <ul id="links"></ul>
   <p><a href="#new">Make a new link</a></p>
@@ -132,7 +140,7 @@ function render() {
   $("blocked").textContent = $("error").textContent = "";
 
   $("title").textContent = name || "Multi-link";
-  $("open").textContent = `Open ${urls.length} ${urls.length === 1 ? "tab" : "tabs"}`;
+  $("ask").close();
   $("links").replaceChildren(...urls.map(url => {
     const a = document.createElement("a");
     a.href = a.textContent = url;
@@ -144,7 +152,9 @@ function render() {
   }));
 }
 
-$("open").onclick = () => {
+$("open").onclick = () => $("ask").showModal();
+
+$("go").onclick = () => {
   // Synchronous on purpose: popups are only allowed during the click itself.
   let blocked = 0;
   for (const url of urls) {
