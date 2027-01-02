@@ -1,4 +1,4 @@
-# Bored in Amsterdam w/ Mustapha
+# Bored w/ Musti
 
 A single static page that opens several URLs in new tabs from one shareable link. Without a hash it shows the default list (`DEFAULT` in `index.html`). Add `#new` to the address to make your own link.
 
